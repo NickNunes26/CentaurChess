@@ -1,0 +1,15 @@
+# Downloaded engines, models and tools (fetch separately)
+/stockfish/
+/stockfish.zip
+/lc0/
+/models/
+/ollama-windows-amd64/
+/OllamaModels/
+
+# Build output and caches
+bin/
+obj/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
