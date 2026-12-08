@@ -59,29 +59,29 @@ The **Neuro-Symbolic Chess Diagnostic Engine** is an advanced 5-layer diagnostic
 ### 3. Key Components & File Directory
 
 #### Core Source (`src/`)
-- [`src/pipeline/diagnostic_pipeline.py`](file:///d:/Sysmaqs/ChessProject/src/pipeline/diagnostic_pipeline.py): Main orchestrator executing the 5-layer analysis loop for each move.
-- [`src/pipeline/json_synthesizer.py`](file:///d:/Sysmaqs/ChessProject/src/pipeline/json_synthesizer.py): Synthesizes engine metrics, human findability, feature deltas, and missed opportunity diagnostics into structured JSON payloads.
-- [`src/geometry/opportunity_analyzer.py`](file:///d:/Sysmaqs/ChessProject/src/geometry/opportunity_analyzer.py): Compares played move vs `best_move` on `board_before` to diagnose missed captures, material wins, and tactical blunders.
-- [`src/geometry/phase_analyzer.py`](file:///d:/Sysmaqs/ChessProject/src/geometry/phase_analyzer.py): Detects game phase transitions (`Opening -> Middlegame`, `Middlegame -> Endgame`) and formats detailed FEN position evaluations.
-- [`src/geometry/feature_extractor.py`](file:///d:/Sysmaqs/ChessProject/src/geometry/feature_extractor.py): Orchestrates delta calculation across all geometric analyzers below, comparing Position A (before move) and Position B (after move).
-- [`src/geometry/pawn_structure.py`](file:///d:/Sysmaqs/ChessProject/src/geometry/pawn_structure.py): Computes pawn islands, doubled/isolated/backward/passed pawns, and lever pushes.
-- [`src/geometry/king_safety.py`](file:///d:/Sysmaqs/ChessProject/src/geometry/king_safety.py): Computes pawn shield count, king-ring attackers/defenders, open-file proximity, and a heuristic safety score.
-- [`src/geometry/square_weakness.py`](file:///d:/Sysmaqs/ChessProject/src/geometry/square_weakness.py): Detects outposts, permanent holes, and light/dark color-complex control.
-- [`src/geometry/piece_activity.py`](file:///d:/Sysmaqs/ChessProject/src/geometry/piece_activity.py): Computes per-piece mobility, center control, and development tempo.
-- [`src/geometry/tactics.py`](file:///d:/Sysmaqs/ChessProject/src/geometry/tactics.py): Detects newly created pins, forks, and undefended pieces between two positions.
-- [`src/geometry/bitboard_utils.py`](file:///d:/Sysmaqs/ChessProject/src/geometry/bitboard_utils.py): Shared bitboard masks/helpers (file masks, king ring, pawn shield squares) used across geometry analyzers.
-- [`src/engine/stockfish_runner.py`](file:///d:/Sysmaqs/ChessProject/src/engine/stockfish_runner.py): Parses Stockfish MultiPV UCI output into structured `EngineEvaluation` payloads (best move, score, shallow-vs-deep delta).
-- [`src/engine/uci_protocol.py`](file:///d:/Sysmaqs/ChessProject/src/engine/uci_protocol.py): Low-level async subprocess wrapper implementing raw UCI command send/receive.
-- [`src/maia/maia_runner.py`](file:///d:/Sysmaqs/ChessProject/src/maia/maia_runner.py): Evaluates human move distributions and findability ranks, using the real Maia policy (via `Lc0Runner`) when available and a hand-tuned heuristic fallback otherwise.
-- [`src/maia/lc0_runner.py`](file:///d:/Sysmaqs/ChessProject/src/maia/lc0_runner.py): Async Lc0 subprocess wrapper. Loads a Maia weights file, enables `VerboseMoveStats`, and parses lc0's per-move `(P: xx.xx%)` policy output into a `{uci_move: probability}` distribution using a single-node search (raw policy head, not MCTS-refined visits).
+- [`src/pipeline/diagnostic_pipeline.py`](src/pipeline/diagnostic_pipeline.py): Main orchestrator executing the 5-layer analysis loop for each move.
+- [`src/pipeline/json_synthesizer.py`](src/pipeline/json_synthesizer.py): Synthesizes engine metrics, human findability, feature deltas, and missed opportunity diagnostics into structured JSON payloads.
+- [`src/geometry/opportunity_analyzer.py`](src/geometry/opportunity_analyzer.py): Compares played move vs `best_move` on `board_before` to diagnose missed captures, material wins, and tactical blunders.
+- [`src/geometry/phase_analyzer.py`](src/geometry/phase_analyzer.py): Detects game phase transitions (`Opening -> Middlegame`, `Middlegame -> Endgame`) and formats detailed FEN position evaluations.
+- [`src/geometry/feature_extractor.py`](src/geometry/feature_extractor.py): Orchestrates delta calculation across all geometric analyzers below, comparing Position A (before move) and Position B (after move).
+- [`src/geometry/pawn_structure.py`](src/geometry/pawn_structure.py): Computes pawn islands, doubled/isolated/backward/passed pawns, and lever pushes.
+- [`src/geometry/king_safety.py`](src/geometry/king_safety.py): Computes pawn shield count, king-ring attackers/defenders, open-file proximity, and a heuristic safety score.
+- [`src/geometry/square_weakness.py`](src/geometry/square_weakness.py): Detects outposts, permanent holes, and light/dark color-complex control.
+- [`src/geometry/piece_activity.py`](src/geometry/piece_activity.py): Computes per-piece mobility, center control, and development tempo.
+- [`src/geometry/tactics.py`](src/geometry/tactics.py): Detects newly created pins, forks, and undefended pieces between two positions.
+- [`src/geometry/bitboard_utils.py`](src/geometry/bitboard_utils.py): Shared bitboard masks/helpers (file masks, king ring, pawn shield squares) used across geometry analyzers.
+- [`src/engine/stockfish_runner.py`](src/engine/stockfish_runner.py): Parses Stockfish MultiPV UCI output into structured `EngineEvaluation` payloads (best move, score, shallow-vs-deep delta).
+- [`src/engine/uci_protocol.py`](src/engine/uci_protocol.py): Low-level async subprocess wrapper implementing raw UCI command send/receive.
+- [`src/maia/maia_runner.py`](src/maia/maia_runner.py): Evaluates human move distributions and findability ranks, using the real Maia policy (via `Lc0Runner`) when available and a hand-tuned heuristic fallback otherwise.
+- [`src/maia/lc0_runner.py`](src/maia/lc0_runner.py): Async Lc0 subprocess wrapper. Loads a Maia weights file, enables `VerboseMoveStats`, and parses lc0's per-move `(P: xx.xx%)` policy output into a `{uci_move: probability}` distribution using a single-node search (raw policy head, not MCTS-refined visits).
 - **`lc0/`** and **`models/`** (project root, not under `src/`): the downloaded Lc0 CPU binary (`lc0/lc0.exe`, from the [lc0 releases](https://github.com/LeelaChessZero/lc0/releases), Windows CPU/OpenBLAS build) and Maia network weights (`models/maia-1500.pb.gz`, from [CSSLab/maia-chess](https://github.com/CSSLab/maia-chess)). If either is missing, `MaiaRunner` automatically falls back to the heuristic model.
-- [`src/schema/diagnostic_payload.py`](file:///d:/Sysmaqs/ChessProject/src/schema/diagnostic_payload.py): Pydantic schema for the final output payload and move classification enum.
-- [`src/schema/engine_payload.py`](file:///d:/Sysmaqs/ChessProject/src/schema/engine_payload.py): Pydantic schema for Stockfish evaluation results and MultiPV lines.
-- [`src/schema/feature_payload.py`](file:///d:/Sysmaqs/ChessProject/src/schema/feature_payload.py): Pydantic schema for all geometric feature deltas (pawn, king safety, square weakness, activity, tactical triggers).
+- [`src/schema/diagnostic_payload.py`](src/schema/diagnostic_payload.py): Pydantic schema for the final output payload and move classification enum.
+- [`src/schema/engine_payload.py`](src/schema/engine_payload.py): Pydantic schema for Stockfish evaluation results and MultiPV lines.
+- [`src/schema/feature_payload.py`](src/schema/feature_payload.py): Pydantic schema for all geometric feature deltas (pawn, king safety, square weakness, activity, tactical triggers).
 
 #### Entry Point & Tests
-- [`main.py`](file:///d:/Sysmaqs/ChessProject/main.py): CLI interface supporting user PGN files, side selection, depth control, move filtering (`--max-moves`), and JSON output control.
-- [`tests/`](file:///d:/Sysmaqs/ChessProject/tests): Automated test suite (feature extractor, king safety, opportunity analyzer, pawn structure, tactics, piece placement, JSON synthesizer classification, Maia heuristic policy). No tests yet for the pipeline orchestration, engine runners, or the real Lc0/Maia policy path (requires the downloaded binaries).
+- [`main.py`](main.py): CLI interface supporting user PGN files, side selection, depth control, move filtering (`--max-moves`), and JSON output control.
+- [`tests/`](tests): Automated test suite (feature extractor, king safety, opportunity analyzer, pawn structure, tactics, piece placement, JSON synthesizer classification, Maia heuristic policy). No tests yet for the pipeline orchestration, engine runners, or the real Lc0/Maia policy path (requires the downloaded binaries).
 
 ---
 
